@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Calendar, Clock, Sparkles, CheckCircle } from 'lucide-react';
+import { FaLinkedin as Linkedin, FaTwitter as Twitter, FaFacebook as Facebook, FaYoutube as Youtube } from 'react-icons/fa';
 import logoImg from '../assets/logo.png';
 import tejaImg from '../assets/TejaHeadshot.jpg';
+import dineshImg from '../assets/DineshHeadshot.jpg';
 
 const targetDate = new Date('2026-08-27T11:00:00-07:00');
 const calculateTimeLeft = () => {
@@ -470,8 +472,8 @@ export default function LandingPage({ onRegister }) {
                   </div>
                 </div>
                 <div className="panelist-card">
-                  <div style={{ width: '80px', height: '80px', borderRadius: '50%', background: 'linear-gradient(135deg, #e2e8f0, #cbd5e1)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b', fontSize: '1.5rem', fontWeight: 'bold', boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.05)' }}>
-                    D
+                  <div>
+                    <img style={{ width: '80px', height: '80px', borderRadius: '50%', objectFit: 'cover', objectPosition: 'top', background: 'linear-gradient(135deg, #e2e8f0, #cbd5e1)', flexShrink: 0, boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.05)' }} src={dineshImg} alt="Dinesh" />
                   </div>
                   <div>
                     <strong style={{ display: 'block', fontSize: '1rem', color: '#0f172a', marginBottom: '4px' }}>Dinesh</strong>
@@ -502,6 +504,29 @@ export default function LandingPage({ onRegister }) {
           </div>
         </div>
       </div>
+
+      {/* Footer */}
+      <footer style={{ background: "#0f172a", padding: "40px 0", borderTop: "1px solid rgba(255,255,255,0.1)", marginTop: "40px" }}>
+        <div style={{ maxWidth: "1200px", margin: "0 auto", textAlign: "center" }}>
+          <div style={{ display: "flex", justifyContent: "center", gap: "24px", marginBottom: "16px" }}>
+            <a href="https://linkedin.com/company/tracknow" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,0.7)", transition: "color 0.2s" }} onMouseOver={(e) => e.currentTarget.style.color = "#fff"} onMouseOut={(e) => e.currentTarget.style.color = "rgba(255,255,255,0.7)"}>
+              <Linkedin size={24} />
+            </a>
+            <a href="https://twitter.com/tracknow" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,0.7)", transition: "color 0.2s" }} onMouseOver={(e) => e.currentTarget.style.color = "#fff"} onMouseOut={(e) => e.currentTarget.style.color = "rgba(255,255,255,0.7)"}>
+              <Twitter size={24} />
+            </a>
+            <a href="https://facebook.com/tracknow" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,0.7)", transition: "color 0.2s" }} onMouseOver={(e) => e.currentTarget.style.color = "#fff"} onMouseOut={(e) => e.currentTarget.style.color = "rgba(255,255,255,0.7)"}>
+              <Facebook size={24} />
+            </a>
+            <a href="https://youtube.com/@tracknow" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,0.7)", transition: "color 0.2s" }} onMouseOver={(e) => e.currentTarget.style.color = "#fff"} onMouseOut={(e) => e.currentTarget.style.color = "rgba(255,255,255,0.7)"}>
+              <Youtube size={24} />
+            </a>
+          </div>
+          <p style={{ color: "rgba(255,255,255,0.5)", fontSize: "0.9rem", margin: 0 }}>
+            &copy; {new Date().getFullYear()} TRACKnow. All rights reserved.
+          </p>
+        </div>
+      </footer>
 
       {isSuccess && (
         <div className="modal-overlay">
