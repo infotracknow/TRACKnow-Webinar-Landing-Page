@@ -31,6 +31,7 @@ function csvCell(value) {
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
+const BOM = String.fromCharCode(0xfeff); // lets Excel detect UTF-8
 const netsuite = (v) => ({ yes: 'Yes', no: 'No' }[v] || '');
 
 export async function GET(request) {
@@ -78,7 +79,7 @@ export async function GET(request) {
   ])].map((cols) => cols.map(csvCell).join(','));
 
   const suffix = from || to ? `_${from || 'start'}_to_${to || 'latest'}` : '';
-  return new Response(`﻿${lines.join('\r\n')}\r\n`, {
+  return new Response(`${BOM}${lines.join('\r\n')}\r\n`, {
     status: 200,
     headers: {
       ...baseHeaders,
