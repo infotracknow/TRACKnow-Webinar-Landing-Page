@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { Calendar, Clock, Sparkles, CheckCircle } from 'lucide-react';
+import { Calendar, Clock, Sparkles } from 'lucide-react';
 import { FaLinkedin as Linkedin, FaTwitter as Twitter, FaFacebook as Facebook, FaYoutube as Youtube } from 'react-icons/fa';
 import logoImg from '../assets/logo.png';
 import tejaImg from '../assets/TejaHeadshot.jpg';
 import dineshImg from '../assets/DineshHeadshot.jpg';
+import RegistrationForm from './RegistrationForm';
 
 const targetDate = new Date('2026-08-27T11:00:00-07:00');
 const calculateTimeLeft = () => {
@@ -19,72 +20,15 @@ const calculateTimeLeft = () => {
   return { days: 0, hours: 0, minutes: 0, seconds: 0 };
 };
 
-export default function LandingPage({ onRegister }) {
-
+export default function LandingPage() {
   const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
-  const [formData, setFormData] = useState({ name: '', company: '', email: '', role: '', phone: '', companySize: '', country: '', message: '' });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  
+
   useEffect(() => {
     const timer = setInterval(() => {
       setTimeLeft(calculateTimeLeft());
     }, 1000);
     return () => clearInterval(timer);
   }, []);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-
-    const portalId = "21715241"; // Replace with your HubSpot Portal ID
-    const formGuid = "354b9e18-9a34-4ca3-b395-2e5ee3fbea59"; // Replace with your HubSpot Form GUID
-    const url = `https://api.hsforms.com/submissions/v3/integration/submit/${portalId}/${formGuid}`;
-
-    const hsData = {
-      fields: [
-        { name: "firstname", value: formData.name.split(' ')[0] },
-        { name: "lastname", value: formData.name.split(' ').slice(1).join(' ') || '' },
-        { name: "email", value: formData.email },
-        { name: "company", value: formData.company },
-        { name: "jobtitle", value: formData.role },
-        { name: "phone", value: formData.phone },
-        { name: "country", value: formData.country },
-        { name: "company_size", value: formData.companySize },
-        // HubSpot requires the 'message' field, so we provide a default value if it's empty
-        { name: "message", value: formData.message || "Webinar Registration" }
-      ]
-    };
-
-    try {
-      if (portalId !== "PLACEHOLDER_PORTAL_ID") {
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(hsData)
-        });
-        if (!response.ok) {
-          const errorData = await response.text();
-          console.error("HubSpot API Error:", errorData);
-          alert("There was an issue submitting the form. Please check the console for details.");
-          setIsSubmitting(false);
-          return;
-        }
-      } else {
-        await new Promise(resolve => setTimeout(resolve, 1500)); // Mock delay
-      }
-      setIsSuccess(true);
-      // Temporarily disable redirecting to webinar page
-      // if (onRegister) onRegister(formData);
-    } catch (error) {
-      console.error("HubSpot Submission Error:", error);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const inputStyle = { padding: '10px 14px', fontSize: '0.9rem' };
-  const labelStyle = { fontSize: '0.85rem', marginBottom: '6px', fontWeight: 600, color: '#334155' };
 
   return (
     <>
@@ -272,7 +216,7 @@ export default function LandingPage({ onRegister }) {
         
         {/* Left Sidebar: Lead Form */}
         <div className="sidebar" id="lead-form">
-          <h2 className="sidebar-title">Lead Form</h2>
+          <h2 className="sidebar-title">Register for the webinar</h2>
           
           <div style={{ position: 'relative', overflow: 'hidden', background: 'linear-gradient(45deg, #1d4ed8, #2563eb, #3b82f6)', color: 'white', padding: '16px', borderRadius: '8px', marginBottom: '24px', textAlign: 'center', boxShadow: '0 8px 16px rgba(37, 99, 235, 0.2)', border: '1px solid rgba(255,255,255,0.2)', width: '100%', minHeight: '100px' }}>
             {/* The shining sweep animation */}
@@ -304,73 +248,7 @@ export default function LandingPage({ onRegister }) {
             </div>
           </div>
           
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px', flex: 1 }}>
-            <div className="form-row">
-              <div style={{ flex: 1 }}>
-                <label style={labelStyle}>First name *</label>
-                <input required type="text" className="form-input" style={inputStyle} value={formData.name.split(' ')[0] || ''} onChange={e => {
-                  const parts = formData.name.split(' ');
-                  parts[0] = e.target.value;
-                  setFormData({...formData, name: parts.join(' ')});
-                }} />
-              </div>
-              <div style={{ flex: 1 }}>
-                <label style={labelStyle}>Last name *</label>
-                <input required type="text" className="form-input" style={inputStyle} value={formData.name.split(' ').slice(1).join(' ') || ''} onChange={e => {
-                  const first = formData.name.split(' ')[0] || '';
-                  setFormData({...formData, name: first + (e.target.value ? ' ' + e.target.value : '')});
-                }} />
-              </div>
-            </div>
-
-            <div>
-              <label style={labelStyle}>Work email *</label>
-              <input required type="email" className="form-input" style={inputStyle} value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} />
-            </div>
-
-            <div>
-              <label style={labelStyle}>Company *</label>
-              <input required type="text" className="form-input" style={inputStyle} value={formData.company} onChange={e => setFormData({...formData, company: e.target.value})} />
-            </div>
-
-            <div>
-              <label style={labelStyle}>Company size *</label>
-              <select required className="form-select" style={inputStyle} value={formData.companySize} onChange={e => setFormData({...formData, companySize: e.target.value})}>
-                <option value="" disabled>Please select one</option>
-                <option value="1-50">1-50 employees</option>
-                <option value="51-200">51-200 employees</option>
-                <option value="201-1000">201-1,000 employees</option>
-                <option value="1001+">1,001+ employees</option>
-              </select>
-            </div>
-
-            <div>
-              <label style={labelStyle}>Role *</label>
-              <input required type="text" className="form-input" style={inputStyle} value={formData.role} onChange={e => setFormData({...formData, role: e.target.value})} />
-            </div>
-
-            <div>
-              <label style={labelStyle}>Phone number</label>
-              <input type="tel" className="form-input" maxLength={10} style={inputStyle} value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} />
-            </div>
-
-            <div>
-              <label style={labelStyle}>Country</label>
-              <input type="text" className="form-input" style={inputStyle} value={formData.country} onChange={e => setFormData({...formData, country: e.target.value})} />
-            </div>
-
-            <div style={{ flex: 1 }}></div>
-
-            <div style={{ marginTop: '24px' }}>
-              <button type="submit" disabled={isSubmitting} className="btn btn-primary" style={{ padding: '16px', width: '100%', fontSize: '1rem', opacity: isSubmitting ? 0.7 : 1, cursor: isSubmitting ? 'not-allowed' : 'pointer' }}>
-                {isSubmitting ? 'SENDING REQUEST...' : 'Register Now'}
-              </button>
-            </div>
-            
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textAlign: 'center', marginTop: '8px', lineHeight: 1.5 }}>
-              By registering, you confirm that you agree to the <a href="#" style={{ color: 'var(--accent-blue)' }}>Terms of Service</a> and <a href="#" style={{ color: 'var(--accent-blue)' }}>Privacy Statement</a>.
-            </div>
-          </form>
+          <RegistrationForm />
         </div>
 
         {/* Right Content Area */}
@@ -528,29 +406,6 @@ export default function LandingPage({ onRegister }) {
         </div>
       </footer>
 
-      {isSuccess && (
-        <div className="modal-overlay">
-          <div className="modal-content" style={{ maxWidth: '400px', textAlign: 'center', padding: '40px 32px' }}>
-            <div style={{ margin: '0 auto 24px auto', width: '80px', height: '80px', background: '#ecfdf5', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10b981', boxShadow: '0 0 0 8px #d1fae5' }}>
-              <CheckCircle size={40} />
-            </div>
-            <h2 style={{ fontSize: '1.75rem', marginBottom: '12px', color: '#0f172a' }}>You're In!</h2>
-            <p style={{ color: 'var(--text-secondary)', marginBottom: '32px', fontSize: '1.05rem', lineHeight: 1.6 }}>
-              Your registration was successful.<br />We've saved your spot for the webinar.
-            </p>
-            <button 
-              className="btn btn-primary" 
-              style={{ width: '100%', padding: '14px' }}
-              onClick={() => {
-                setIsSuccess(false);
-                setFormData({ name: '', company: '', email: '', role: '', phone: '', companySize: '', country: '', message: '' });
-              }}
-            >
-              Done
-            </button>
-          </div>
-        </div>
-      )}
     </>
   );
 }

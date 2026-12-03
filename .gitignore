@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local secrets and test data
+.env
+.env.*
+!.env.example
+.data
+.vercel
