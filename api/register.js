@@ -1,5 +1,5 @@
 // POST /api/register — saves a webinar registration and sends the two emails.
-// Body (JSON): { fullName, email, company, jobTitle, usingNetSuite: 'yes'|'no'|'', formToken, website }
+// Body (JSON): { fullName, email, company, companySize ('1–10'|'11–50'|'51–200'|'201–500'|'500+'), jobTitle, usingNetSuite: 'yes'|'no'|'', formToken, website }
 import crypto from 'node:crypto';
 import { EVENT, env } from '../server/config.js';
 import { checkToken, allowSubmission } from '../server/guard.js';

@@ -1,411 +1,380 @@
-import { useState, useEffect } from 'react';
-import { Calendar, Clock, Sparkles } from 'lucide-react';
-import { FaLinkedin as Linkedin, FaTwitter as Twitter, FaFacebook as Facebook, FaYoutube as Youtube } from 'react-icons/fa';
+import { useEffect, useState } from 'react';
+import {
+  ArrowRight, Briefcase, CalendarDays, ChartColumn, ClipboardCheck, Clock, Cpu, Factory,
+  ArrowDown, ArrowLeftRight, CalendarClock, Check, ClipboardList, Layers, MessageCircle, Plug, Scale, Server,
+  ShieldCheck, Sparkles, Users, Workflow,
+} from 'lucide-react';
 import logoImg from '../assets/logo.png';
-import tejaImg from '../assets/TejaHeadshot.jpg';
-import dineshImg from '../assets/DineshHeadshot.jpg';
 import RegistrationForm from './RegistrationForm';
+import './landing.css';
 
-const targetDate = new Date('2026-08-27T11:00:00-07:00');
-const calculateTimeLeft = () => {
-  const difference = +targetDate - +new Date();
-  if (difference > 0) {
-    return {
-      days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-      hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-      minutes: Math.floor((difference / 1000 / 60) % 60),
-      seconds: Math.floor((difference / 1000) % 60)
-    };
-  }
-  return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+const EVENT = {
+  title: 'Claude vs. ChatGPT for Your ERP:',
+  titleAccent: 'Which Delivers Business Value?',
+  subtitle: 'Explore procurement automation and scheduled reporting with TRACKnow PR.',
+  startsAt: new Date('2026-12-18T11:00:00-08:00'),
 };
 
-export default function LandingPage() {
-  const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
+const LEARN = [
+  {
+    icon: Scale,
+    title: 'Claude vs. ChatGPT in Real ERP Workflows',
+    body: 'Practical comparison of reasoning, accuracy, and enterprise readiness for finance & procurement teams.',
+  },
+  {
+    icon: Workflow,
+    title: 'Procurement Automation in Action',
+    body: 'How AI streamlines purchase requisitions, approvals, and vendor workflows inside TRACKnow PR.',
+  },
+  {
+    icon: ChartColumn,
+    title: 'Scheduled Reporting & Insights',
+    body: 'Turning raw ERP/procurement data into automated, decision-ready executive reports.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Security, Governance & ROI',
+    body: 'Evaluating business value without compromising ERP data controls.',
+  },
+];
 
+const PR_HIGHLIGHTS = [
+  {
+    icon: ClipboardList,
+    title: 'Streamlined Purchase Requisitions',
+    body: 'Intuitive portal for fast PR creation and multi-level approval routing.',
+  },
+  {
+    icon: Sparkles,
+    title: 'AI-Powered Procurement Automation',
+    body: 'Eliminate manual bottlenecks with intelligent workflows.',
+  },
+  {
+    icon: CalendarClock,
+    title: 'Automated Scheduled Reporting',
+    body: 'Deliver clean, decision-ready spend and requisition reports on autopilot.',
+  },
+  {
+    icon: Plug,
+    title: 'Seamless NetSuite Integration',
+    body: 'Native sync with your ERP without adding unnecessary user license overhead.',
+  },
+];
+
+const AGENDA = [
+  { time: '00–10 min', title: 'AI in Modern ERP', detail: 'Hype vs. Measurable Business Value' },
+  { time: '10–25 min', title: 'Head-to-Head', detail: 'Claude vs. ChatGPT on Real Procurement & Reporting Use Cases' },
+  { time: '25–35 min', title: 'Live Walkthrough', detail: 'Procurement Automation & Scheduled Reporting with TRACKnow PR' },
+  { time: '35–45 min', title: 'Interactive Q&A & Implementation Roadmap', detail: '' },
+];
+
+const AUDIENCE = [
+  { icon: Briefcase, label: 'Finance & Procurement Leaders' },
+  { icon: Server, label: 'ERP / NetSuite Administrators' },
+  { icon: Cpu, label: 'IT & Digital Transformation Heads' },
+  { icon: Users, label: 'Operations Directors' },
+];
+
+// Only products and services that are published on tracknow.ai or techmantranow.com.
+const MORE = [
+  {
+    icon: Factory,
+    badge: 'Manufacturing',
+    name: 'TRACKnow MES',
+    body: 'Operation-level execution tracking with real-time production visibility.',
+    href: 'https://www.tracknow.ai/',
+  },
+  {
+    icon: ClipboardCheck,
+    badge: 'Quality Management',
+    name: 'TRACKnow QMS',
+    body: 'Embed quality into operations with CAPA workflows, revision control, and traceability.',
+    href: 'https://www.tracknow.ai/',
+  },
+  {
+    icon: ArrowLeftRight,
+    badge: 'Material Transfer',
+    name: 'TRACKnow SMTR',
+    body: 'Controlled material transfers with full history and chain-of-custody enforcement.',
+    href: 'https://www.tracknow.ai/',
+  },
+  {
+    icon: Layers,
+    badge: 'TechMantra Now',
+    name: 'NetSuite & Salesforce Services',
+    body: 'Architecture, implementation, optimization, and support for your ERP and CRM.',
+    href: 'https://techmantranow.com',
+  },
+];
+
+function timeLeft() {
+  const diff = +EVENT.startsAt - Date.now();
+  if (diff <= 0) return null;
+  return {
+    days: Math.floor(diff / 86400000),
+    hours: Math.floor((diff / 3600000) % 24),
+    minutes: Math.floor((diff / 60000) % 60),
+    seconds: Math.floor((diff / 1000) % 60),
+  };
+}
+
+const pad = (n) => String(n).padStart(2, '0');
+
+function scrollToForm() {
+  const card = document.getElementById('register');
+  if (!card) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  setTimeout(() => card.querySelector('input')?.focus({ preventScroll: true }), reduce ? 0 : 500);
+}
+
+// Smooth-scroll to a section even when the URL hash already points at it.
+function goTo(id) {
+  return (event) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    event.preventDefault();
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    history.replaceState(null, '', `#${id}`);
+  };
+}
+
+function Countdown() {
+  const [left, setLeft] = useState(timeLeft);
   useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft(calculateTimeLeft());
-    }, 1000);
-    return () => clearInterval(timer);
+    const id = setInterval(() => setLeft(timeLeft()), 1000);
+    return () => clearInterval(id);
   }, []);
 
+  if (!left) return <p className="lp-started">The session has started.</p>;
+  const cells = [['Days', left.days], ['Hrs', left.hours], ['Min', left.minutes], ['Sec', left.seconds]];
   return (
     <>
-      <style>{`
-        .split-layout {
-          display: flex;
-          min-height: 100vh;
-          flex-direction: row;
-          background: white;
-        }
-        .sidebar {
-          width: 400px;
-          flex-shrink: 0;
-          background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-          border-right: 1px solid var(--border-solid);
-          box-shadow: 4px 0 24px rgba(0,0,0,0.03);
-          padding: 40px 32px;
-          display: flex;
-          flex-direction: column;
-          overflow-y: auto;
-          max-height: 100vh;
-          position: sticky;
-          top: 0;
-          z-index: 20;
-        }
-        .main-content {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          min-width: 0;
-          background: #ffffff;
-        }
-        .header-area {
-          border-bottom: 1px solid var(--border-solid);
-          background: rgba(255, 255, 255, 0.9);
-          backdrop-filter: blur(10px);
-          position: sticky;
-          top: 0;
-          z-index: 10;
-        }
-        .content-grid {
-          display: grid;
-          grid-template-columns: 1fr 300px;
-          gap: 60px;
-          padding: 40px 60px;
-        }
-        .panelist-column {
-          border-left: 1px solid var(--border-solid);
-          padding-left: 40px;
-        }
-        .panelist-card {
-          display: flex;
-          gap: 16px;
-          align-items: center;
-          padding: 16px;
-          border-radius: 16px;
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-          background: white;
-          border: 1px solid transparent;
-        }
-        .panelist-card:hover {
-          background: #f8fafc;
-          border-color: var(--border-solid);
-          transform: translateY(-4px);
-          box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.08);
-        }
-        
-        @media (max-width: 1024px) {
-          .mobile-register-btn {
-            display: inline-flex !important;
-            padding: 8px 16px;
-            font-size: 0.85rem;
-          }
-          .split-layout {
-            flex-direction: column-reverse;
-          }
-          .sidebar {
-            width: 100%;
-            max-height: none;
-            position: relative;
-            border-right: none;
-            border-top: 1px solid var(--border-solid);
-          }
-          .content-grid {
-            grid-template-columns: 1fr;
-            padding: 32px 24px;
-            gap: 40px;
-          }
-          .panelist-column {
-            border-left: none;
-            padding-left: 0;
-            border-top: 1px solid var(--border-solid);
-            padding-top: 40px;
-          }
-        }
-        
-        /* Utility Classes extracted for mobile responsiveness */
-        .header-nav {
-          padding: 24px 60px;
-          background: white;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-        }
-        .mobile-register-btn {
-          display: none;
-        }
-        .header-banner {
-          background: #f8fafc;
-          color: black;
-          padding: 12px 60px;
-          font-weight: 600;
-          font-size: 0.9rem;
-          display: flex;
-          gap: 24px;
-          align-items: center;
-          font-family: var(--font-display);
-          letter-spacing: 0.02em;
-          border-top: 1px solid var(--border-solid);
-        }
-        .form-row {
-          display: flex;
-          gap: 16px;
-        }
-        .hero-title {
-          font-size: 2.5rem;
-          margin-bottom: 16px;
-          color: #0f172a;
-          line-height: 1.1;
-          font-family: var(--font-display);
-          letter-spacing: -0.02em;
-        }
-        .meta-info {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          margin-bottom: 32px;
-          color: var(--accent-blue);
-          font-size: 1rem;
-          font-weight: 700;
-          flex-wrap: wrap;
-        }
-        .sidebar-title {
-          font-size: 1.5rem;
-          color: #0f172a;
-          margin-bottom: 24px;
-          font-family: var(--font-display);
-          font-weight: 800;
-        }
-        
-        @media (max-width: 768px) {
-          .header-nav {
-            padding: 16px 20px;
-          }
-          .header-banner {
-            padding: 12px 20px;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 12px;
-          }
-          .sidebar {
-            padding: 32px 20px;
-          }
-          .sidebar-title {
-            font-size: 1.25rem;
-          }
-          .form-row {
-            flex-direction: column;
-            gap: 16px;
-          }
-          .hero-title {
-            font-size: 1.8rem;
-          }
-          .content-grid {
-            padding: 24px 20px;
-            gap: 32px;
-          }
-          .meta-info {
-            font-size: 0.9rem;
-          }
-        }
-      `}</style>
+      <div className="lp-countdown-label" id="countdown-label">Starts in</div>
+      <ul className="lp-countdown" aria-labelledby="countdown-label">
+        {cells.map(([label, value]) => (
+          <li key={label}>
+            <strong>{pad(value)}</strong>
+            <span>{label}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
 
-      <div className="split-layout">
-        
-        {/* Left Sidebar: Lead Form */}
-        <div className="sidebar" id="lead-form">
-          <h2 className="sidebar-title">Register for the webinar</h2>
-          
-          <div style={{ position: 'relative', overflow: 'hidden', background: 'linear-gradient(45deg, #1d4ed8, #2563eb, #3b82f6)', color: 'white', padding: '16px', borderRadius: '8px', marginBottom: '24px', textAlign: 'center', boxShadow: '0 8px 16px rgba(37, 99, 235, 0.2)', border: '1px solid rgba(255,255,255,0.2)', width: '100%', minHeight: '100px' }}>
-            {/* The shining sweep animation */}
-            <div style={{ position: 'absolute', top: 0, left: '-150%', width: '50%', height: '100%', background: 'linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%)', transform: 'skewX(-20deg)', animation: 'shineSweep 4s infinite', pointerEvents: 'none', zIndex: 1 }}></div>
-            
-            <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-              <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.9)', marginBottom: '12px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Webinar starts in</div>
-              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '16px', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.5rem', width: '100%' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <span style={{ lineHeight: 1 }}>{String(timeLeft.days).padStart(2, '0')}</span>
-                  <span style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.8)', fontWeight: 500 }}>Days</span>
-                </div>
-                <span style={{ color: 'rgba(255,255,255,0.5)', paddingBottom: '12px' }}>:</span>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <span style={{ lineHeight: 1 }}>{String(timeLeft.hours).padStart(2, '0')}</span>
-                  <span style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.8)', fontWeight: 500 }}>Hrs</span>
-                </div>
-                <span style={{ color: 'rgba(255,255,255,0.5)', paddingBottom: '12px' }}>:</span>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <span style={{ lineHeight: 1 }}>{String(timeLeft.minutes).padStart(2, '0')}</span>
-                  <span style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.8)', fontWeight: 500 }}>Min</span>
-                </div>
-                <span style={{ color: 'rgba(255,255,255,0.5)', paddingBottom: '12px' }}>:</span>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <span style={{ lineHeight: 1 }}>{String(timeLeft.seconds).padStart(2, '0')}</span>
-                  <span style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.8)', fontWeight: 500 }}>Sec</span>
-                </div>
-              </div>
-            </div>
+export default function LandingPage() {
+  return (
+    <div className="lp">
+      <a className="lp-skip" href="#register">Skip to registration</a>
+
+      <header className="lp-header">
+        <div className="lp-wrap">
+          <img className="lp-logo" src={logoImg} alt="TRACKnow" />
+          <div className="lp-header-right">
+            <a className="lp-nav-link" href="#solutions" onClick={goTo('solutions')}>Solutions</a>
+            <span className="lp-date-badge"><CalendarDays size={16} aria-hidden="true" /> Dec 18 • 11 AM PST</span>
+            <button type="button" className="lp-btn lp-btn-sm" onClick={scrollToForm}>Reserve Your Seat</button>
           </div>
-          
-          <RegistrationForm />
         </div>
+      </header>
 
-        {/* Right Content Area */}
-        <div className="main-content">
-          
-          {/* Top Header Area: Branding & Banner */}
-          <div className="header-area shine-line-bottom">
-            <nav className="header-nav">
-              <img src={logoImg} alt='TRACKnow' style={{ height: '80px', width: 'auto' }}/>
-              <button 
-                className="btn btn-primary mobile-register-btn" 
-                onClick={() => document.getElementById('lead-form').scrollIntoView({ behavior: 'smooth' })}
-              >
-                Register
-              </button>
-            </nav>
-            
-            <div className="header-banner">
-              <span style={{ fontWeight: 600, color: 'var(--text-secondary)'}}>Webinar on "TRACKnow PR" starts in :</span>
-              <span style={{background: 'linear-gradient(45deg, #1d4ed8, #2563eb, #3b82f6)', borderRadius: '6px', padding: '2px 12px', color: 'white'}}><Calendar size={14} style={{ display: 'inline', verticalAlign: 'text-bottom', marginRight: '6px' }}/> August 27, 2026 11:00 AM PST</span>
-              <span style={{ background: 'rgba(0,0,0,0.05)', padding: '2px 12px', borderRadius: '99px' }}><Clock size={14} style={{ display: 'inline', verticalAlign: 'text-bottom', marginRight: '6px' }}/> {timeLeft.days}d {timeLeft.hours}h {timeLeft.minutes}m {timeLeft.seconds}s</span>
+      <main>
+        <section className="lp-hero" aria-labelledby="hero-title">
+          <div className="lp-wrap">
+            <div>
+              <div className="lp-live-pill"><span className="lp-live-dot" aria-hidden="true" /> Live Webinar</div>
+              <h1 id="hero-title">{EVENT.title} <span>{EVENT.titleAccent}</span></h1>
+              <p className="lp-subtitle">{EVENT.subtitle}</p>
+              <ul className="lp-meta">
+                <li><CalendarDays size={17} aria-hidden="true" /> December 18, 2026</li>
+                <li><Clock size={17} aria-hidden="true" /> 11:00 AM PST</li>
+                <li><MessageCircle size={17} aria-hidden="true" /> Live Q&amp;A</li>
+              </ul>
+              <Countdown />
+              <a className="lp-suite-strip" href="#solutions" onClick={goTo('solutions')}>
+                <span className="lp-suite-text">Part of the TRACKnow Suite: <strong>PR • MES • QMS • SMTR</strong></span>
+                <span className="lp-suite-link">Explore all tools <ArrowDown size={14} aria-hidden="true" /></span>
+              </a>
+            </div>
+
+            <div className="lp-card" id="register">
+              <h2>Reserve your seat</h2>
+              <p className="lp-card-sub">Live Executive Session • 45 Mins + Q&amp;A</p>
+              <RegistrationForm />
             </div>
           </div>
+        </section>
 
+        <section className="lp-section lp-section-paper" aria-labelledby="learn-title">
+          <div className="lp-wrap">
+            <div className="lp-section-head">
+              <p className="lp-eyebrow">What you will learn</p>
+              <h2 id="learn-title">Four practical takeaways for your ERP and procurement teams</h2>
+            </div>
+            <div className="lp-grid-4">
+              {LEARN.map(({ icon: Icon, title, body }) => (
+                <article className="lp-learn-card" key={title}>
+                  <div className="lp-icon"><Icon size={22} aria-hidden="true" /></div>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
 
-
-          {/* Main Content Grid */}
-          <div className="content-grid">
-            
-            {/* Title, Date/Time, Description, Bullets */}
-            <div>
-              {/* <div className="shine-box" style={{ marginBottom: '32px', borderRadius: '12px', overflow: 'hidden', border: '1px solid transparent' }}>
-                <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0 }}>
-                  <iframe 
-                    style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', border: 0 }} 
-                    src="https://www.youtube.com/embed/18QUasMMY_o?si=726mquqTyqXGPy62" 
-                    title="Webinar Teaser Video"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                    allowFullScreen>
-                  </iframe>
-                </div>
-              </div> */}
-              <div style={{ display: 'flex', gap: '16px', marginBottom: '24px', flexWrap: 'wrap' }}>
-                <span className="badge badge-solid"><Sparkles size={14} /> AI-POWERED PLATFORM</span>
-                <span className="badge badge-soft">NATIVE NETSUITE EXTENSION</span>
-              </div>
-              
-              <h1 className="hero-title" style={{ fontSize: '2.2rem' }}>
-                When ERPs Aren’t Built for Agentic AI, What Are Your Options?
-              </h1>
-              
-              <div className="meta-info">
-                <Calendar size={18} /> August 27, 2026 • 11:00 AM PST •
-              </div>
-
-              <div style={{ fontSize: '1.1rem', color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: '40px' }}>
-                <p style={{ marginBottom: '16px' }}>
-                  ERPs are excellent systems of record. They capture requests, approvals, purchase orders, vendors, transactions, and financial data. But Agentic AI needs more than recorded data. It needs context. It needs workflow awareness. It needs decision logic. It needs the ability to identify bottlenecks, interpret urgency, and recommend what should happen next. That is where many ERP environments struggle.
-                </p>
-                <p style={{ marginBottom: '16px' }}>
-                  In this live webinar, we will explore how NetSuite, TRACKnow, and Claude can work together to solve complex procurement challenges and reduce operational costs. You will see how TRACKnow acts as an AI intelligence layer around NetSuite procurement, helping teams understand requests, surface risks, reduce manual follow-ups, and move decisions forward with greater clarity.
-                </p>
-                <p>
-                  This is a practical session for finance, procurement, operations, and NetSuite leaders who are exploring what Agentic AI can realistically do inside ERP-driven procurement workflows.
-                </p>
-              </div>
-
-              <h3 style={{ fontSize: '1.25rem', marginBottom: '24px', color: '#0f172a', fontWeight: 700 }}>What you'll learn:</h3>
-              <ul style={{ listStyle: 'none', padding: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                {[
-                  "Why traditional ERPs were not originally designed for Agentic AI",
-                  "Where procurement bottlenecks appear inside NetSuite-driven workflows",
-                  "How AI can help interpret request urgency, supplier risk, approval delays, and operational impact",
-                  "How TRACKnow acts as an intelligence layer between NetSuite data and AI-driven action",
-                  "How Claude can support reasoning, summarisation, exception detection, and workflow guidance",
-                  "How procurement teams can reduce manual follow-ups and operational costs",
-                  "What a practical NetSuite + TRACKnow + Claude workflow looks like in action"
-                ].map((item, i) => (
-                  <li key={i} style={{ display: 'flex', gap: '16px', alignItems: 'flex-start', color: '#334155', fontSize: '1rem', fontWeight: 500, lineHeight: 1.6 }}>
-                    <span className="shine-text" style={{ fontSize: '1.2rem', marginTop: '-2px' }}>■</span>
-                    <span>{item}</span>
+        <section className="lp-section lp-section-tint" aria-labelledby="glimpse-title">
+          <div className="lp-wrap">
+            <div className="lp-section-head">
+              <p className="lp-eyebrow">TRACKnow PR spotlight</p>
+              <h2 id="glimpse-title">A Glimpse Inside TRACKnow PR</h2>
+              <p className="lp-section-sub">See how modern NetSuite teams automate purchase requisitions and scheduled reporting—live on Dec 18.</p>
+            </div>
+            <div className="lp-glimpse">
+              <ul className="lp-highlights">
+                {PR_HIGHLIGHTS.map(({ icon: Icon, title, body }) => (
+                  <li key={title}>
+                    <span className="lp-icon lp-icon-sm"><Icon size={20} aria-hidden="true" /></span>
+                    <div>
+                      <h3>{title}</h3>
+                      <p>{body}</p>
+                    </div>
                   </li>
                 ))}
               </ul>
+
+              <figure className="lp-preview" aria-label="Illustrative preview of TRACKnow PR">
+                <div className="lp-preview-bar" aria-hidden="true">
+                  <span /><span /><span />
+                  <strong>TRACKnow PR</strong>
+                </div>
+                <div className="lp-preview-body">
+                  <div className="lp-pv-card">
+                    <div className="lp-pv-row">
+                      <div>
+                        <div className="lp-pv-kicker">Purchase requisition</div>
+                        <div className="lp-pv-title">PR #1042</div>
+                      </div>
+                      <span className="lp-pv-chip lp-pv-chip-ok"><Check size={14} aria-hidden="true" /> Approved &amp; Synced to NetSuite</span>
+                    </div>
+                    <ol className="lp-pv-steps">
+                      {['Requester', 'Manager', 'Finance'].map((step) => (
+                        <li key={step}><span className="lp-pv-dot"><Check size={12} aria-hidden="true" /></span>{step}</li>
+                      ))}
+                    </ol>
+                  </div>
+
+                  <div className="lp-pv-card">
+                    <div className="lp-pv-row">
+                      <div>
+                        <div className="lp-pv-kicker">Scheduled report</div>
+                        <div className="lp-pv-title">Weekly Spend Report</div>
+                      </div>
+                      <span className="lp-pv-chip"><CalendarClock size={14} aria-hidden="true" /> Scheduled for Mon 8:00 AM</span>
+                    </div>
+                    <svg className="lp-pv-chart" viewBox="0 0 240 56" role="presentation" aria-hidden="true" preserveAspectRatio="none">
+                      <rect x="0" y="30" width="26" height="26" />
+                      <rect x="34" y="18" width="26" height="38" />
+                      <rect x="68" y="26" width="26" height="30" />
+                      <rect x="102" y="8" width="26" height="48" />
+                      <rect x="136" y="20" width="26" height="36" />
+                      <rect x="170" y="12" width="26" height="44" />
+                      <rect x="204" y="24" width="26" height="32" />
+                    </svg>
+                  </div>
+                </div>
+                <figcaption>
+                  <span className="lp-pv-note">Illustrative preview</span>
+                  <button type="button" className="lp-link-btn" onClick={scrollToForm}>See it live in the webinar <ArrowRight size={16} aria-hidden="true" /></button>
+                </figcaption>
+              </figure>
             </div>
+          </div>
+        </section>
 
-            {/* Panelist Information */}
-            <div className="panelist-column shine-line-left">
-              <h3 style={{ fontSize: '1.25rem', marginBottom: '32px', color: '#0f172a', fontWeight: 700 }}>Panelist Information</h3>
-              
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginLeft: '-16px' }}>
-                <div className="panelist-card">
-                  <div>
-                    <img style={{ width: '80px', height: '80px', borderRadius: '50%', background: 'linear-gradient(135deg, #e2e8f0, #cbd5e1)', flexShrink: 0, boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.05)' }} src='https://img1.wsimg.com/isteam/ip/05fc66d2-8270-465a-8369-e47719b81a92/RameshHeadshot.jpg/:/cr=t:5.56%25,l:5.25%25,w:94.34%25,h:70.76%25/rs=w:1095,h:1095,cg:true,m' />
-                  </div>
-                  <div>
-                    <strong style={{ display: 'block', fontSize: '1rem', color: '#0f172a', marginBottom: '4px' }}>Ramesh Oruganti</strong>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'block', lineHeight: 1.4 }}>Founder & CEO, TRACKnow</span>
-                  </div>
-                </div>
-                <div className="panelist-card">
-                  <div>
-                    <img style={{ width: '80px', height: '80px', borderRadius: '50%', objectFit: 'cover', objectPosition: 'top', background: 'linear-gradient(135deg, #e2e8f0, #cbd5e1)', flexShrink: 0, boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.05)' }} src={dineshImg} alt="Dinesh" />
-                  </div>
-                  <div>
-                    <strong style={{ display: 'block', fontSize: '1rem', color: '#0f172a', marginBottom: '4px' }}>Dinesh</strong>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'block', lineHeight: 1.4 }}>Product Manager</span>
-                  </div>
-                </div>
-                <div className="panelist-card">
-                  <div>
-                    <img style={{ width: '80px', height: '80px', borderRadius: '50%', objectFit: 'cover', objectPosition: 'top', background: 'linear-gradient(135deg, #e2e8f0, #cbd5e1)', flexShrink: 0, boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.05)' }} src={tejaImg} />
-                  </div>
-                  <div>
-                    <strong style={{ display: 'block', fontSize: '1rem', color: '#0f172a', marginBottom: '4px' }}>Teja</strong>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'block', lineHeight: 1.4 }}>Lead Developer</span>
-                  </div>
-                </div>
-                <div className="panelist-card">
-                  <div>
-                    <img style={{ width: '80px', height: '80px', borderRadius: '50%', objectFit: 'cover', background: 'linear-gradient(135deg, #e2e8f0, #cbd5e1)', flexShrink: 0, boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.05)' }} src='https://img1.wsimg.com/isteam/ip/05fc66d2-8270-465a-8369-e47719b81a92/LukeHead_Contrast.jpg/:/cr=t:3.5%25,l:5.66%25,w:94.34%25,h:70.72%25/rs=w:730,h:730,cg:true,m' />
-                  </div>
-                  <div>
-                    <strong style={{ display: 'block', fontSize: '1rem', color: '#0f172a', marginBottom: '4px' }}>Luke</strong>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'block', lineHeight: 1.4 }}>Panelist</span>
-                  </div>
-                </div>
-              </div>
+        <section className="lp-section" aria-labelledby="agenda-title">
+          <div className="lp-wrap">
+            <div className="lp-section-head">
+              <p className="lp-eyebrow">Session agenda</p>
+              <h2 id="agenda-title">45 minutes, from measurable value to a working roadmap</h2>
             </div>
-
+            <ol className="lp-timeline">
+              {AGENDA.map((step) => (
+                <li className="lp-step" key={step.time}>
+                  <div className="lp-step-time">{step.time}</div>
+                  <div>
+                    <h3>{step.title}</h3>
+                    {step.detail && <p>{step.detail}</p>}
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
-        </div>
-      </div>
+        </section>
 
-      {/* Footer */}
-      <footer style={{ background: "#0f172a", padding: "40px 0", borderTop: "1px solid rgba(255,255,255,0.1)", marginTop: "40px" }}>
-        <div style={{ maxWidth: "1200px", margin: "0 auto", textAlign: "center" }}>
-          <div style={{ display: "flex", justifyContent: "center", gap: "24px", marginBottom: "16px" }}>
-            <a href="https://linkedin.com/company/tracknow" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,0.7)", transition: "color 0.2s" }} onMouseOver={(e) => e.currentTarget.style.color = "#fff"} onMouseOut={(e) => e.currentTarget.style.color = "rgba(255,255,255,0.7)"}>
-              <Linkedin size={24} />
-            </a>
-            <a href="https://twitter.com/tracknow" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,0.7)", transition: "color 0.2s" }} onMouseOver={(e) => e.currentTarget.style.color = "#fff"} onMouseOut={(e) => e.currentTarget.style.color = "rgba(255,255,255,0.7)"}>
-              <Twitter size={24} />
-            </a>
-            <a href="https://facebook.com/tracknow" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,0.7)", transition: "color 0.2s" }} onMouseOver={(e) => e.currentTarget.style.color = "#fff"} onMouseOut={(e) => e.currentTarget.style.color = "rgba(255,255,255,0.7)"}>
-              <Facebook size={24} />
-            </a>
-            <a href="https://youtube.com/@tracknow" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,0.7)", transition: "color 0.2s" }} onMouseOver={(e) => e.currentTarget.style.color = "#fff"} onMouseOut={(e) => e.currentTarget.style.color = "rgba(255,255,255,0.7)"}>
-              <Youtube size={24} />
-            </a>
+        <section className="lp-section lp-section-paper" aria-labelledby="audience-title">
+          <div className="lp-wrap">
+            <div className="lp-section-head">
+              <p className="lp-eyebrow">Who should attend</p>
+              <h2 id="audience-title">Built for the people who run and fund ERP decisions</h2>
+            </div>
+            <ul className="lp-audience">
+              {AUDIENCE.map(({ icon: Icon, label }) => (
+                <li key={label}><Icon size={22} aria-hidden="true" /> {label}</li>
+              ))}
+            </ul>
           </div>
-          <p style={{ color: "rgba(255,255,255,0.5)", fontSize: "0.9rem", margin: 0 }}>
-            &copy; {new Date().getFullYear()} TRACKnow. All rights reserved.
+        </section>
+
+        <section className="lp-section lp-section-compact" id="solutions" aria-labelledby="more-title">
+          <div className="lp-wrap">
+            <div className="lp-section-head">
+              <p className="lp-eyebrow">Explore our other solutions</p>
+              <h2 id="more-title">More solutions from TechMantra Now &amp; TRACKnow</h2>
+            </div>
+            <div className="lp-grid-4">
+              {MORE.map(({ icon: Icon, badge, name, body, href }) => (
+                <a className="lp-solution" href={href} target="_blank" rel="noopener noreferrer" key={name}>
+                  <span className="lp-solution-top">
+                    <span className="lp-icon lp-icon-sm"><Icon size={20} aria-hidden="true" /></span>
+                    <span className="lp-badge">{badge}</span>
+                  </span>
+                  <h3>{name}</h3>
+                  <p>{body}</p>
+                  <span className="lp-solution-link">Learn more <ArrowRight size={16} aria-hidden="true" /><span className="lp-sr"> about {name} (opens in a new tab)</span></span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="lp-cta" aria-labelledby="cta-title">
+          <div className="lp-wrap">
+            <div>
+              <h2 id="cta-title">See which AI delivers real value for your ERP.</h2>
+              <p>Live Executive Session • December 18, 2026 • 11:00 AM PST</p>
+            </div>
+            <button type="button" className="lp-btn lp-btn-light" onClick={scrollToForm}>
+              Save Your Spot for Dec 18 <ArrowRight size={18} aria-hidden="true" />
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <footer className="lp-footer">
+        <div className="lp-wrap">
+          <div className="lp-footer-brand">
+            <img src={logoImg} alt="TRACKnow" />
+            <p>TRACKnow · TechMantra Now</p>
+          </div>
+          <p>
+            &copy; {new Date().getFullYear()} TRACKnow. All rights reserved.{' '}
+            <a href="https://techmantranow.com" target="_blank" rel="noopener noreferrer">techmantranow.com</a>
           </p>
         </div>
       </footer>
-
-    </>
+    </div>
   );
 }
