@@ -5,6 +5,10 @@ import {
   ShieldCheck, Sparkles, Users, Workflow,
 } from 'lucide-react';
 import logoImg from '../assets/logo.png';
+import rameshImg from '../assets/RameshHeadshot.jpg';
+import lukeImg from '../assets/LukeHeadshot.jpg';
+import dineshImg from '../assets/DineshHeadshot.jpg';
+import tejaImg from '../assets/TejaHeadshot.jpg';
 import RegistrationForm from './RegistrationForm';
 import './landing.css';
 
@@ -66,6 +70,21 @@ const AGENDA = [
   { time: '10–25 min', title: 'Head-to-Head', detail: 'Claude vs. ChatGPT on Real Procurement & Reporting Use Cases' },
   { time: '25–35 min', title: 'Live Walkthrough', detail: 'Procurement Automation & Scheduled Reporting with TRACKnow PR' },
   { time: '35–45 min', title: 'Interactive Q&A & Implementation Roadmap', detail: '' },
+];
+
+const PANELISTS = [
+  {
+    name: 'Ramesh Oruganti',
+    role: 'Founder & CEO, TRACKnow',
+    img: rameshImg,
+  },
+  { name: 'Dinesh', role: 'Product Manager', img: dineshImg },
+  { name: 'Teja', role: 'Lead Developer', img: tejaImg },
+  {
+    name: 'Luke Lowrey',
+    role: 'Panelist',
+    img: lukeImg,
+  },
 ];
 
 const AUDIENCE = [
@@ -311,6 +330,28 @@ export default function LandingPage() {
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+
+        <section className="lp-section lp-section-tint" aria-labelledby="panel-title">
+          <div className="lp-wrap">
+            <div className="lp-section-head">
+              <p className="lp-eyebrow">Your panelists</p>
+              <h2 id="panel-title">Meet the experts leading the session</h2>
+            </div>
+            <ul className="lp-panel">
+              {PANELISTS.map(({ name, role, img }) => (
+                <li className="lp-panelist" key={name}>
+                  <div className="lp-panelist-photo">
+                    <img src={img} alt={`Headshot of ${name}`} width="400" height="400" loading="lazy" decoding="async" />
+                  </div>
+                  <div className="lp-panelist-body">
+                    <h3>{name}</h3>
+                    <p>{role}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
