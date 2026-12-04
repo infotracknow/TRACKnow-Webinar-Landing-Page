@@ -7,6 +7,7 @@ import { readJson, writeJson } from '../server/storage.js';
 import { validateRegistration } from '../server/validate.js';
 import { sendMail, senderAddress } from '../server/mailer.js';
 import { confirmationEmail, notificationEmail } from '../server/emails.js';
+import { calendarLinks } from '../server/calendar.js';
 
 const json = (status, body) =>
   new Response(JSON.stringify(body), {
@@ -100,5 +101,5 @@ export async function POST(request) {
     console.error('Could not record email status', err);
   }
 
-  return json(200, { ok: true, confirmationSent: confirmation.status === 'fulfilled' });
+  return json(200, { ok: true, confirmationSent: confirmation.status === 'fulfilled', calendar: calendarLinks() });
 }

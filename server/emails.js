@@ -1,5 +1,6 @@
 // Email content for registrants and the internal team.
 import { EVENT, NOTIFY_SUBJECT_PREFIX } from './config.js';
+import { googleCalendarUrl, outlookCalendarUrl, icsInvite, ICS_FILENAME } from './calendar.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const netsuiteLabel = (v) => ({ yes: 'Yes', no: 'No' }[v] || 'Not answered');
@@ -27,7 +28,16 @@ export function confirmationEmail(reg) {
     EVENT.when,
     EVENT.format,
     '',
-    'We will email your joining link before the session.',
+    'JOIN ON ZOOM',
+    EVENT.zoom.url,
+    `Meeting ID: ${EVENT.zoom.meetingId}`,
+    `Passcode: ${EVENT.zoom.passcode}`,
+    '',
+    'ADD TO YOUR CALENDAR',
+    `Google Calendar: ${googleCalendarUrl()}`,
+    `Outlook: ${outlookCalendarUrl()}`,
+    `(A calendar invite, ${ICS_FILENAME}, is attached for Outlook Desktop and Apple Calendar.)`,
+    '',
     'If you have questions in the meantime, just reply to this email.',
     '',
     '— The TRACKnow team',
@@ -41,10 +51,21 @@ export function confirmationEmail(reg) {
 <div style="color:#0171bc;font-weight:700;font-size:14px">${esc(EVENT.when)}</div>
 <div style="color:#475569;font-size:13px;margin-top:4px">${esc(EVENT.format)}</div>
 </td></tr></table>
-<p style="font-size:15px;line-height:1.6;color:#475569;margin:0 0 12px">We will email your joining link before the session.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px"><tr>
+<td style="padding:0 10px 0 0"><a href="${esc(googleCalendarUrl())}" style="display:inline-block;background:#ffffff;color:#0171bc;border:1px solid #0171bc;border-radius:0;padding:11px 18px;font-size:14px;font-weight:700;text-decoration:none">Add to Google Calendar</a></td>
+<td><a href="${esc(outlookCalendarUrl())}" style="display:inline-block;background:#ffffff;color:#0171bc;border:1px solid #0171bc;border-radius:0;padding:11px 18px;font-size:14px;font-weight:700;text-decoration:none">Add to Outlook</a></td>
+</tr></table>
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #e2e8f0;border-top:3px solid #0171bc;border-radius:0;margin:0 0 20px"><tr><td style="padding:18px 20px">
+<div style="font-weight:700;font-size:16px;margin-bottom:12px">Join on Zoom</div>
+<a href="${esc(EVENT.zoom.url)}" style="display:inline-block;background:#0171bc;color:#ffffff;border-radius:0;padding:12px 22px;font-size:15px;font-weight:700;text-decoration:none">Join Zoom Meeting</a>
+<div style="color:#475569;font-size:14px;line-height:1.7;margin-top:14px">Meeting ID: <strong style="color:#0f172a">${esc(EVENT.zoom.meetingId)}</strong><br>Passcode: <strong style="color:#0f172a">${esc(EVENT.zoom.passcode)}</strong></div>
+<div style="color:#64748b;font-size:12px;line-height:1.5;margin-top:10px;word-break:break-all">Or copy this link: ${esc(EVENT.zoom.url)}</div>
+</td></tr></table>
+<p style="font-size:13px;line-height:1.5;color:#64748b;margin:0 0 16px">A calendar invite (${esc(ICS_FILENAME)}) is attached for Outlook Desktop and Apple Calendar.</p>
 <p style="font-size:15px;line-height:1.6;color:#475569;margin:0">Questions in the meantime? Just reply to this email.</p>
 <p style="font-size:15px;line-height:1.6;margin:20px 0 0">— The TRACKnow team</p>`);
-  return { subject, text, html };
+  const attachments = [{ filename: ICS_FILENAME, content: icsInvite(), contentType: 'text/calendar; charset=utf-8; method=PUBLISH' }];
+  return { subject, text, html, attachments };
 }
 
 export function notificationEmail(reg, { repeat, host }) {

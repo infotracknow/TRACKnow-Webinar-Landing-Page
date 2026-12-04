@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
+import { ArrowDown, CalendarPlus, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 
 // Same-origin API, relative to wherever the page is served (/procurementwebinar/).
 const API = `${import.meta.env.BASE_URL}api`;
@@ -41,6 +41,7 @@ export default function RegistrationForm() {
   const [status, setStatus] = useState('idle'); // idle | submitting | success | error
   const [message, setMessage] = useState('');
   const [registeredName, setRegisteredName] = useState('');
+  const [calendar, setCalendar] = useState(null); // Add-to-calendar links, returned by the API after registering
   const tokenRef = useRef(null);
   const honeypotRef = useRef(null);
   const successRef = useRef(null);
@@ -97,6 +98,7 @@ export default function RegistrationForm() {
       }
       if (res.ok && data.ok) {
         setRegisteredName(values.fullName.trim().split(/\s+/)[0]);
+        setCalendar(data.calendar || null);
         setStatus('success');
         setValues(EMPTY);
         setTouched({});
@@ -123,7 +125,20 @@ export default function RegistrationForm() {
       <div ref={successRef} tabIndex={-1} role="status" aria-live="polite" className="rf-success">
         <div className="rf-success-icon"><CheckCircle size={32} aria-hidden="true" /></div>
         <h3>You're in{registeredName ? `, ${registeredName}` : ''}!</h3>
-        <p>Your spot is saved. We've sent a confirmation to your inbox, and we'll email your joining link before the session.</p>
+        <p>Your spot is saved. We've emailed your confirmation with the Zoom joining details.</p>
+        {calendar && (
+          <div className="rf-calendar">
+            <span className="rf-calendar-label">Add to your calendar</span>
+            <div className="rf-calendar-links">
+              <a className="lp-btn lp-btn-ghost" href={calendar.google} target="_blank" rel="noopener noreferrer">
+                <CalendarPlus size={17} aria-hidden="true" /> Google Calendar
+              </a>
+              <a className="lp-btn lp-btn-ghost" href={calendar.outlook} target="_blank" rel="noopener noreferrer">
+                <CalendarPlus size={17} aria-hidden="true" /> Outlook
+              </a>
+            </div>
+          </div>
+        )}
         <div className="rf-success-actions">
           <button type="button" className="lp-btn" onClick={exploreTools}>
             Explore more tools <ArrowDown size={18} aria-hidden="true" />

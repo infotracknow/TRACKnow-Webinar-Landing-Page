@@ -405,3 +405,10 @@ select.rf-input option { color: var(--ink); }
 
 .rf-success-actions { display: flex; flex-direction: column; gap: 10px; }
 .rf-success-actions .lp-btn { width: 100%; border-radius: 0; }
+
+/* Add-to-calendar links on the confirmation state */
+.rf-calendar { margin: 20px 0 14px; text-align: left; }
+.rf-calendar-label { display: block; margin-bottom: 8px; font-size: 0.8rem; font-weight: 650; color: var(--ink); }
+.rf-calendar-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.rf-calendar-links .lp-btn { width: 100%; min-height: 46px; padding: 10px 12px; font-size: 0.9rem; border-radius: 0; gap: 7px; white-space: nowrap; }
+@media (max-width: 400px) { .rf-calendar-links { grid-template-columns: minmax(0, 1fr); } }

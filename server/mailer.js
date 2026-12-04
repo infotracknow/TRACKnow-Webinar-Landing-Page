@@ -31,7 +31,8 @@ const fromHeader = () => {
   return from.includes('<') ? from : `TRACKnow <${from}>`;
 };
 
-export async function sendMail({ to, replyTo, subject, text, html, tag }) {
+// attachments: [{ filename, content, contentType }]
+export async function sendMail({ to, replyTo, subject, text, html, tag, attachments }) {
   if (!mailConfigured()) {
     if (onVercel()) throw new Error('SMTP_HOST, SMTP_USER or SMTP_PASSWORD is not set');
     const dir = path.resolve(process.cwd(), '.data', 'outbox');
@@ -39,9 +40,10 @@ export async function sendMail({ to, replyTo, subject, text, html, tag }) {
     const file = path.join(dir, `${Date.now()}-${tag || 'mail'}.html`);
     const header = `<!-- To: ${[].concat(to).join(', ')} | Reply-To: ${replyTo || ''} | Subject: ${subject} -->\n`;
     await writeFile(file, header + html);
+    for (const a of attachments || []) await writeFile(path.join(dir, `${Date.now()}-${tag || 'mail'}-${a.filename}`), a.content);
     console.log(`[webinar mail, not sent] ${subject} -> ${[].concat(to).join(', ')} (${file})`);
     return { id: 'local-outbox', via: 'outbox' };
   }
-  const info = await smtpTransport().sendMail({ from: fromHeader(), to, replyTo, subject, text, html });
+  const info = await smtpTransport().sendMail({ from: fromHeader(), to, replyTo, subject, text, html, attachments });
   return { id: info.messageId, via: 'smtp' };
 }

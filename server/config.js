@@ -6,10 +6,17 @@ export const EVENT = {
   name: 'TRACKnow Procurement Webinar', // internal series name, used for the team notification prefix
   title: 'Claude vs. ChatGPT for Your ERP: Which Delivers Business Value?',
   subtitle: 'Explore procurement automation and scheduled reporting with TRACKnow PR.',
-  when: 'December 18, 2026 · 11:00 AM PST',
+  when: 'Friday, December 18, 2026, 11:00 AM – 12:00 PM PST',
   startsAt: '2026-12-18T11:00:00-08:00',
+  startUtc: '2026-12-18T19:00:00Z',
+  endUtc: '2026-12-18T20:00:00Z', // calendar block: 45-minute session plus Q&A
   durationMinutes: 45,
   format: 'Live Executive Session • 45 Mins + Q&A',
+  zoom: {
+    url: 'https://us02web.zoom.us/j/88038416603?pwd=cjvbaJxyjwZpW6gNhsRZOWVCYYfq1G.1',
+    meetingId: '880 3841 6603',
+    passcode: '205335',
+  },
 };
 
 // Every record this API writes lives under this prefix, so it never mixes
