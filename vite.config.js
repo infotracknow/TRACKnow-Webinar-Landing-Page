@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { resolve } from 'node:path'
 
 // Serves the Vercel functions in api/ during `npm run dev`, so the form can be
 // tested locally on the same origin without the Vercel CLI.
@@ -43,12 +44,38 @@ function localApi() {
   }
 }
 
+// Serves the hidden dashboard page at /internal/registrations in dev, like vercel.json does in production.
+function hiddenRoutes() {
+  return {
+    name: 'hidden-routes',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const [pathname, query = ''] = (req.url || '').split('?')
+        if (/^(?:\/procurementwebinar)?\/internal\/registrations\/?$/.test(pathname)) {
+          req.url = '/procurementwebinar/registrations.html' + (query ? '?' + query : '')
+        }
+        next()
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   // Make .env / .env.local values available to the API handlers in dev.
   Object.assign(process.env, loadEnv(mode, process.cwd(), ''))
   return {
-    plugins: [react(), localApi()],
+    plugins: [react(), localApi(), hiddenRoutes()],
     base: '/procurementwebinar/',
+    build: {
+      rollupOptions: {
+        // The landing page, plus the separate unlinked registrations dashboard.
+        input: {
+          main: resolve(import.meta.dirname, 'index.html'),
+          registrations: resolve(import.meta.dirname, 'registrations.html'),
+        },
+      },
+    },
   }
 })

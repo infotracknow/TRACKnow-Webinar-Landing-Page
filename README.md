@@ -40,3 +40,10 @@ npm run dev
 ```
 
 Open http://localhost:5173/procurementwebinar/. The dev server also serves the `api/` functions. If `.env.local` has no keys, registrations are saved to `.data/` and emails are written to `.data/outbox/` as HTML files instead of being sent. `.data/` is ignored by Git.
+
+## Hidden registrations dashboard
+
+- Page: `/procurementwebinar/internal/registrations` (also `/internal/registrations` on the project's own domain). It is not linked anywhere, has `noindex, nofollow` in the HTML and in the `X-Robots-Tag` header, is served with `Cache-Control: no-store`, and is deliberately not mentioned in any `robots.txt` or sitemap.
+- Data: `GET /api/registrations` (reads the same private Blob records, newest first). The page lives in `registrations.html` and `src/registrations/`.
+- **Currently open (no password).** To require a token, set `ENABLE_REGISTRATIONS_AUTH=true` and `ADMIN_TOKEN=<long random string>` in Vercel → Settings → Environment Variables, then redeploy. The dashboard then asks for the token once per browser session. If the flag is `true` but `ADMIN_TOKEN` is missing, access is refused.
+- To change the URL slug, edit the two `internal/registrations` rewrites and header source in `vercel.json` and the `hiddenRoutes` plugin in `vite.config.js`.

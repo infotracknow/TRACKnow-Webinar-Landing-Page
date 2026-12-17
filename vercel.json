@@ -1,6 +1,32 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/procurementwebinar/api/:path*", "destination": "/api/:path*" }
+    {
+      "source": "/procurementwebinar/api/:path*",
+      "destination": "/api/:path*"
+    },
+    {
+      "source": "/internal/registrations",
+      "destination": "/registrations.html"
+    },
+    {
+      "source": "/procurementwebinar/internal/registrations",
+      "destination": "/registrations.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(internal/registrations|procurementwebinar/internal/registrations|registrations.html|procurementwebinar/registrations.html|api/registrations|procurementwebinar/api/registrations)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
   ]
 }
